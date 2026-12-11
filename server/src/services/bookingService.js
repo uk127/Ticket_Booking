@@ -50,7 +50,7 @@ const createBooking = async (userId, eventId, tickets) => {
     throw err;
   }
 
-  const totalPrice = event.price * tickets;
+  const totalPrice = Math.round(event.price * tickets * 100) / 100;
   const bookedAt = new Date();
 
   const bookingDoc = {
@@ -70,8 +70,13 @@ const createBooking = async (userId, eventId, tickets) => {
     throw err;
   }
 
-  const result = await db.collection(BOOKINGS_COLLECTION).insertOne(bookingDoc);
-  return { ...bookingDoc, _id: result.insertedId, id: result.insertedId.toString() };
+  try {
+    const result = await db.collection(BOOKINGS_COLLECTION).insertOne(bookingDoc);
+    return { ...bookingDoc, _id: result.insertedId, id: result.insertedId.toString() };
+  } catch (err) {
+    await increaseSeats(eventId, tickets);
+    throw err;
+  }
 };
 
 const getMyBookings = async (userId, page, limit) => {

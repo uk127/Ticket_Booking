@@ -69,19 +69,23 @@ const createEvent = async (input) => {
   return { ...eventDoc, _id: result.insertedId };
 };
 
-const getEvents = async (filters, page, limit) => {
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const getEvents = async (filters, page = 1, limit = 10) => {
   const db = getDB();
   const now = new Date();
+  const safePage = Math.max(1, page);
+  const safeLimit = Math.min(100, Math.max(1, limit));
 
   const query = {
     dateTime: { $gte: now },
   };
 
   if (filters.name) {
-    query.name = { $regex: filters.name, $options: 'i' };
+    query.name = { $regex: escapeRegex(String(filters.name)), $options: 'i' };
   }
   if (filters.venue) {
-    query.venue = { $regex: filters.venue, $options: 'i' };
+    query.venue = { $regex: escapeRegex(String(filters.venue)), $options: 'i' };
   }
   if (filters.category) {
     query.category = filters.category;
@@ -91,20 +95,30 @@ const getEvents = async (filters, page, limit) => {
     if (filters.minPrice !== undefined) query.price.$gte = filters.minPrice;
     if (filters.maxPrice !== undefined) query.price.$lte = filters.maxPrice;
   }
-  if (filters.minDate || filters.maxDate) {
-    query.dateTime = query.dateTime || {};
-    if (filters.minDate) query.dateTime.$gte = new Date(filters.minDate);
-    if (filters.maxDate) query.dateTime.$lte = new Date(filters.maxDate);
+  if (filters.minDate) {
+    const minDt = new Date(filters.minDate);
+    if (!Number.isNaN(minDt.getTime()) && minDt > now) {
+      query.dateTime.$gte = minDt;
+    }
+  }
+  if (filters.maxDate) {
+    const raw = String(filters.maxDate);
+    const maxDt = /^\d{4}-\d{2}-\d{2}$/.test(raw)
+      ? new Date(`${raw}T23:59:59.999Z`)
+      : new Date(raw);
+    if (!Number.isNaN(maxDt.getTime())) {
+      query.dateTime.$lte = maxDt;
+    }
   }
 
-  const skip = (page - 1) * limit;
+  const skip = (safePage - 1) * safeLimit;
 
   const [events, total] = await Promise.all([
     db.collection(EVENTS_COLLECTION)
       .find(query)
       .sort({ dateTime: 1 })
       .skip(skip)
-      .limit(limit)
+      .limit(safeLimit)
       .toArray(),
     db.collection(EVENTS_COLLECTION).countDocuments(query),
   ]);
@@ -112,8 +126,8 @@ const getEvents = async (filters, page, limit) => {
   return {
     events: events.map(normalizeEvent),
     total,
-    page,
-    limit,
+    page: safePage,
+    limit: safeLimit,
   };
 };
 

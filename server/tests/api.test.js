@@ -82,6 +82,14 @@ describe('API Endpoints', () => {
         .send({ name: 'Dup2', email: 'user@api.test', password: 'pass123' });
       expect(res.status).toBe(409);
     });
+
+    it('should ignore role field on public registration and assign user role', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({ name: 'Escalation', email: 'esc@api.test', password: 'pass123', role: 'admin' });
+      expect(res.status).toBe(201);
+      expect(res.body.user.role).toBe('user');
+    });
   });
 
   describe('POST /api/auth/login', () => {
@@ -294,6 +302,22 @@ describe('API Endpoints', () => {
         .query({ category: 'concert' });
       expect(res.status).toBe(200);
       expect(res.body.events.every((e) => e.category === 'concert')).toBe(true);
+    });
+
+    it('should safely handle regex special characters in name search', async () => {
+      const res = await request(app)
+        .get('/api/events')
+        .query({ name: 'API (' });
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body.events)).toBe(true);
+    });
+  });
+
+  describe('Unknown API route', () => {
+    it('should return 404 JSON for unknown /api route', async () => {
+      const res = await request(app).get('/api/unknown-route');
+      expect(res.status).toBe(404);
+      expect(res.body.error).toBe('API endpoint not found');
     });
   });
 });

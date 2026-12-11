@@ -10,84 +10,104 @@ const Navbar = () => {
 
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
 
+  const navLinkClass = (path, mobile = false) => {
+    const active = location.pathname === path;
+    if (mobile) {
+      return `block px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+        active
+          ? 'bg-brand-50 text-brand-700 font-semibold'
+          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+      }`;
+    }
+    return `px-3.5 py-2 rounded-lg text-sm font-medium transition ${
+      active
+        ? 'bg-brand-50 text-brand-700 font-semibold'
+        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+    }`;
+  };
+
+  const handleLogout = () => {
+    logout();
+    setMobileMenu(false);
+    navigate('/login');
+  };
+
   return (
-    <nav className="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
+    <nav className="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center text-white font-bold text-sm">
+          <Link to="/" className="flex items-center gap-2.5 group" onClick={() => setMobileMenu(false)}>
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-bold text-base shadow-sm group-hover:shadow transition">
               T
             </div>
-            <Link to="/" className="font-bold text-xl tracking-tight text-brand-900">
-              TicketBook
-            </Link>
-          </div>
+            <span className="font-bold text-xl tracking-tight text-slate-900">
+              Ticket<span className="text-brand-600">Book</span>
+            </span>
+          </Link>
 
-          <div className="hidden md:flex items-center gap-6">
-            <Link
-              to="/"
-              className={`px-3 py-2 rounded-md text-sm font-medium ${
-                location.pathname === '/' ? 'bg-brand-50 text-brand-600' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
+          <div className="hidden md:flex items-center gap-1.5">
+            <Link to="/" className={navLinkClass('/')}>
               Events
             </Link>
             {!isAuthPage && (
-              <Link
-                to="/my-bookings"
-                className={`px-3 py-2 rounded-md text-sm font-medium ${
-                  location.pathname === '/my-bookings'
-                    ? 'bg-brand-50 text-brand-600'
-                    : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
+              <Link to="/my-bookings" className={navLinkClass('/my-bookings')}>
                 My Bookings
               </Link>
             )}
             {user?.role === 'admin' && (
-              <Link
-                to="/admin"
-                className={`px-3 py-2 rounded-md text-sm font-medium ${
-                  location.pathname === '/admin'
-                    ? 'bg-brand-50 text-brand-600'
-                    : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
+              <Link to="/admin" className={navLinkClass('/admin')}>
                 Admin
               </Link>
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-3">
             {!user ? (
               <>
                 <Link
                   to="/login"
-                  className="text-sm font-medium text-slate-600 hover:text-brand-600"
+                  className="px-3.5 py-2 text-sm font-medium text-slate-600 hover:text-brand-600 rounded-lg hover:bg-slate-50 transition"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="px-4 py-2 text-sm font-medium text-white bg-brand-600 rounded-md hover:bg-brand-700 transition"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-lg hover:bg-brand-700 shadow-sm transition"
                 >
                   Sign up
                 </Link>
               </>
             ) : (
-              <button
-                onClick={() => { logout(); navigate('/login'); }}
-                className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-md transition"
-              >
-                <span>Sign out ({user.name})</span>
-              </button>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200">
+                  <div className="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">
+                    {user.name?.charAt(0).toUpperCase() || 'U'}
+                  </div>
+                  <span className="text-sm font-medium text-slate-700 max-w-[140px] truncate">
+                    {user.name}
+                  </span>
+                  {user.role === 'admin' && (
+                    <span className="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded bg-brand-100 text-brand-700">
+                      Admin
+                    </span>
+                  )}
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="px-3.5 py-2 text-sm font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                >
+                  Sign out
+                </button>
+              </div>
             )}
           </div>
 
           <button
-            className="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-md"
+            type="button"
+            className="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition"
             onClick={() => setMobileMenu(!mobileMenu)}
             aria-label="Toggle menu"
+            aria-expanded={mobileMenu}
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               {mobileMenu ? (
@@ -102,37 +122,55 @@ const Navbar = () => {
 
       {mobileMenu && (
         <div className="md:hidden border-t border-slate-200 bg-white">
-          <div className="px-3 pt-2 pb-3 space-y-1">
-            <Link to="/" onClick={() => setMobileMenu(false)} className="block px-3 py-2 rounded-md text-base font-medium text-brand-600 bg-brand-50">
+          <div className="px-4 py-3 space-y-1.5">
+            <Link to="/" onClick={() => setMobileMenu(false)} className={navLinkClass('/', true)}>
               Events
             </Link>
             {!isAuthPage && (
-              <Link to="/my-bookings" onClick={() => setMobileMenu(false)} className="block px-3 py-2 rounded-md text-base font-medium text-slate-600 hover:bg-slate-50">
+              <Link to="/my-bookings" onClick={() => setMobileMenu(false)} className={navLinkClass('/my-bookings', true)}>
                 My Bookings
               </Link>
             )}
             {user?.role === 'admin' && (
-              <Link to="/admin" onClick={() => setMobileMenu(false)} className="block px-3 py-2 rounded-md text-base font-medium text-slate-600 hover:bg-slate-50">
+              <Link to="/admin" onClick={() => setMobileMenu(false)} className={navLinkClass('/admin', true)}>
                 Admin
               </Link>
             )}
-            {!user ? (
-              <>
-                <Link to="/login" onClick={() => setMobileMenu(false)} className="block px-3 py-2 rounded-md text-base font-medium text-slate-600 hover:bg-slate-50">
-                  Sign in
-                </Link>
-                <Link to="/register" onClick={() => setMobileMenu(false)} className="block px-3 py-2 rounded-md text-base font-medium text-white bg-brand-600">
-                  Sign up
-                </Link>
-              </>
-            ) : (
-              <button
-                onClick={() => { logout(); navigate('/login'); setMobileMenu(false); }}
-                className="block w-full text-left px-3 py-2 text-base font-medium text-slate-600 hover:bg-slate-50"
-              >
-                Sign out ({user.name})
-              </button>
-            )}
+            <div className="pt-2 mt-2 border-t border-slate-100 space-y-2">
+              {!user ? (
+                <>
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileMenu(false)}
+                    className="block w-full text-center px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 border border-slate-200 hover:bg-slate-50"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    to="/register"
+                    onClick={() => setMobileMenu(false)}
+                    className="block w-full text-center px-3 py-2.5 rounded-lg text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700"
+                  >
+                    Sign up
+                  </Link>
+                </>
+              ) : (
+                <div className="flex items-center justify-between px-2 py-1.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-7 h-7 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                      {user.name?.charAt(0).toUpperCase() || 'U'}
+                    </div>
+                    <span className="text-sm font-medium text-slate-800 truncate">{user.name}</span>
+                  </div>
+                  <button
+                    onClick={handleLogout}
+                    className="px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition shrink-0"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

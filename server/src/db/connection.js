@@ -3,12 +3,18 @@ const { MongoClient } = require('mongodb');
 let client = null;
 let db = null;
 
-const connectDB = async (uri, dbName) => {
+const connectDB = async (uri, dbName, options = {}) => {
   if (db) return db;
-  client = new MongoClient(uri);
-  await client.connect();
-  db = client.db(dbName);
-  return db;
+  const nextClient = new MongoClient(uri, options);
+  try {
+    await nextClient.connect();
+    client = nextClient;
+    db = client.db(dbName);
+    return db;
+  } catch (err) {
+    await nextClient.close().catch(() => {});
+    throw err;
+  }
 };
 
 const getDB = () => {

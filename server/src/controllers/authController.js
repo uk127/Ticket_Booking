@@ -2,13 +2,13 @@ const { registerUser, loginUser } = require('../services/authService');
 
 const register = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Name, email and password are required' });
     }
 
-    const result = await registerUser({ name, email, password, role });
+    const result = await registerUser({ name, email, password });
     return res.status(201).json({
       message: 'Registered successfully',
       token: result.token,

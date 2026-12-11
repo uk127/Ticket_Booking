@@ -17,16 +17,22 @@ const createEventHandler = async (req, res) => {
   }
 };
 
+const parseFiniteNumber = (val) => {
+  if (val === undefined || val === '') return undefined;
+  const num = parseFloat(val);
+  return Number.isFinite(num) ? num : undefined;
+};
+
 const listEvents = async (req, res) => {
   try {
-    const page = parseInt(req.query.page, 10) || 1;
-    const limit = parseInt(req.query.limit, 10) || 10;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
     const filters = {
       name: req.query.name,
       venue: req.query.venue,
       category: req.query.category,
-      minPrice: req.query.minPrice ? parseFloat(req.query.minPrice) : undefined,
-      maxPrice: req.query.maxPrice ? parseFloat(req.query.maxPrice) : undefined,
+      minPrice: parseFiniteNumber(req.query.minPrice),
+      maxPrice: parseFiniteNumber(req.query.maxPrice),
       minDate: req.query.minDate,
       maxDate: req.query.maxDate,
     };
