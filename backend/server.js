@@ -36,31 +36,11 @@ app.use((err, req, res, next) => {
 });
 
 let server;
-let memoryServer;
-
-const connectWithFallback = async () => {
-  try {
-    await connectDB(MONGODB_URI, DB_NAME, { serverSelectionTimeoutMS: 3000 });
-    console.log(`Connected to MongoDB (${DB_NAME})`);
-  } catch (err) {
-    if (process.env.NODE_ENV === 'production') {
-      throw err;
-    }
-    console.warn(`Could not connect to MongoDB at ${MONGODB_URI} (${err.message}).`);
-    console.warn('Starting in-memory MongoDB fallback for local development...');
-    const { MongoMemoryServer } = require('mongodb-memory-server');
-    const cacheDir = path.join(__dirname, 'node_modules', '.cache', 'mongodb-memory-server');
-    memoryServer = await MongoMemoryServer.create({
-      binary: { downloadDir: cacheDir },
-    });
-    await connectDB(memoryServer.getUri(), DB_NAME);
-    console.log(`Connected to in-memory MongoDB (${DB_NAME})`);
-  }
-};
 
 const start = async () => {
   try {
-    await connectWithFallback();
+    await connectDB(MONGODB_URI, DB_NAME, { serverSelectionTimeoutMS: 5000 });
+    console.log(`Connected to MongoDB (${DB_NAME})`);
     await seedAdminIfMissing();
     await new Promise((resolve, reject) => {
       server = app.listen(PORT, () => {
@@ -69,7 +49,7 @@ const start = async () => {
       });
       server.once('error', (err) => {
         if (err.code === 'EADDRINUSE') {
-          reject(new Error(`Port ${PORT} is already in use. Stop the other process using port ${PORT} or set a different PORT in server/.env.`));
+          reject(new Error(`Port ${PORT} is already in use. Stop the other process using port ${PORT} or set a different PORT in backend/.env.`));
         } else {
           reject(err);
         }
@@ -88,10 +68,6 @@ const stop = async () => {
   }
   server = null;
   await closeDB();
-  if (memoryServer) {
-    await memoryServer.stop();
-    memoryServer = null;
-  }
 };
 
 if (require.main === module) {

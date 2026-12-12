@@ -1,16 +1,15 @@
-const { MongoMemoryServer } = require('mongodb-memory-server');
 const { connectDB, closeDB } = require('../src/db/connection');
 
-let mongod;
+const TEST_MONGODB_URI = 'mongodb://127.0.0.1:27017';
+const TEST_DB_NAME = 'ticket_booking_test';
+
+process.env.MONGODB_URI = TEST_MONGODB_URI;
+process.env.DB_NAME = TEST_DB_NAME;
 
 module.exports = async () => {
-  mongod = await MongoMemoryServer.create();
-  const uri = mongod.getUri();
-  process.env.MONGODB_URI = uri;
-  await connectDB(uri, 'ticket_booking_test');
+  await connectDB(TEST_MONGODB_URI, TEST_DB_NAME);
 };
 
 module.exports.teardown = async () => {
   await closeDB();
-  if (mongod) await mongod.stop();
 };

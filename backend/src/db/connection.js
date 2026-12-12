@@ -4,7 +4,11 @@ let client = null;
 let db = null;
 
 const connectDB = async (uri, dbName, options = {}) => {
-  if (db) return db;
+  if (db) {
+    if (db.databaseName === dbName) return db;
+    db = client.db(dbName);
+    return db;
+  }
   const nextClient = new MongoClient(uri, options);
   try {
     await nextClient.connect();
