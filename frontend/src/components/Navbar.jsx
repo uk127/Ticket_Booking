@@ -38,10 +38,10 @@ const Navbar = () => {
         <div className="flex justify-between h-16 items-center">
           <Link to="/" className="flex items-center gap-2.5 group" onClick={() => setMobileMenu(false)}>
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-bold text-base shadow-sm group-hover:shadow transition">
-              T
+              <img src="../../assets/movie1.png"/>
             </div>
-            <span className="font-bold text-xl tracking-tight text-slate-900">
-              Ticket<span className="text-brand-600">Book</span>
+            <span className="font-bold text-4xl tracking-tight text-slate-900 italic">
+              TICKet<span className="text-brand-600 m-0.5 italic">BOOKit</span>
             </span>
           </Link>
 
