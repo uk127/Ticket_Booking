@@ -10,11 +10,21 @@ export default function EventCard({ event }) {
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col h-full">
-      <div className={`h-36 bg-gradient-to-br ${style.gradient} relative overflow-hidden p-4 flex flex-col justify-between`}>
-        <div className="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none" />
-        <div className="absolute right-8 -top-8 w-20 h-20 rounded-full bg-white/10 pointer-events-none" />
+      <div className="h-36 relative overflow-hidden">
+        {event.imageUrl ? (
+          <img
+            src={event.imageUrl}
+            alt={event.name}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className={`h-full bg-gradient-to-br ${style.gradient}`} />
+        )}
+        <div className="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/20 pointer-events-none" />
+        <div className="absolute right-8 -top-8 w-20 h-20 rounded-full bg-white/20 pointer-events-none" />
 
-        <div className="flex items-center justify-between gap-2 relative z-10">
+        <div className="absolute inset-0 p-4 flex flex-col justify-between relative z-10">
+          <div className="flex items-center justify-between gap-2">
           <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 text-slate-800 shadow-sm">
             {style.label}
           </span>
@@ -29,10 +39,11 @@ export default function EventCard({ event }) {
           ) : null}
         </div>
 
-        <div className="relative z-10 flex items-end justify-between">
-          <span className="font-mono text-xs font-medium text-white/85 bg-black/20 px-2 py-0.5 rounded">
-            {event.eventCode}
-          </span>
+          <div className="relative z-10 flex items-end justify-between">
+            <span className="font-mono text-xs font-medium text-white/85 bg-black/20 px-2 py-0.5 rounded">
+              {event.eventCode}
+            </span>
+          </div>
         </div>
       </div>
 

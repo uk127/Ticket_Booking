@@ -1,6 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { getEvents, createEvent, updateEvent, deleteEvent, addSeats } from '../api/events';
+import {
+  getEvents,
+  createEvent,
+  updateEvent,
+  deleteEvent,
+  addSeats,
+  uploadEventImageToCloudinary,
+} from '../api/events';
 import { CATEGORIES, getCategoryStyle, formatEventDate, formatEventTime } from '../utils/eventTheme';
 
 const EMPTY_FORM = {
@@ -11,7 +18,11 @@ const EMPTY_FORM = {
   dateTime: '',
   price: '',
   seatsAvailable: '',
+  imageUrl: '',
 };
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
+const VALID_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const toLocalDateTimeInput = (iso) => {
   const d = new Date(iso);
@@ -33,6 +44,13 @@ export default function Admin() {
   const [editId, setEditId] = useState(null);
   const [modalError, setModalError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  // Event image upload state
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadError, setUploadError] = useState('');
+  const [removeExistingImage, setRemoveExistingImage] = useState(false);
 
   // Add Seats modal state
   const [seatsTarget, setSeatsTarget] = useState(null);
@@ -84,6 +102,7 @@ export default function Admin() {
     setMode('create');
     setForm(EMPTY_FORM);
     setEditId(null);
+    resetImageState();
     setModalError('');
     setFormOpen(true);
   };
@@ -99,9 +118,47 @@ export default function Admin() {
       dateTime: toLocalDateTimeInput(e.dateTime),
       price: String(e.price),
       seatsAvailable: String(e.seatsAvailable),
+      imageUrl: e.imageUrl || '',
     });
+    setImagePreview(e.imageUrl || null);
+    setImageFile(null);
+    setRemoveExistingImage(false);
     setModalError('');
     setFormOpen(true);
+  };
+
+  const resetImageState = () => {
+    setImageFile(null);
+    setImagePreview(null);
+    setUploadProgress(0);
+    setUploadError('');
+    setRemoveExistingImage(false);
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!VALID_IMAGE_TYPES.includes(file.type)) {
+      setUploadError('Only JPEG, PNG and WebP images are allowed.');
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      setUploadError('Image must be smaller than 5 MB.');
+      return;
+    }
+
+    setUploadError('');
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+    setRemoveExistingImage(false);
+  };
+
+  const handleImageRemove = () => {
+    setImageFile(null);
+    setRemoveExistingImage(true);
+    setImagePreview(null);
+    setUploadError('');
   };
 
   const handleSubmit = async (ev) => {
@@ -128,10 +185,28 @@ export default function Admin() {
       dateTime: new Date(form.dateTime).toISOString(),
       price: parsedPrice,
       seatsAvailable: parsedSeats,
+      imageUrl: removeExistingImage ? null : form.imageUrl || undefined,
     };
 
     setSubmitting(true);
     try {
+      if (imageFile) {
+        setUploadProgress(0);
+        setUploadError('');
+        let progress = 0;
+        const interval = setInterval(() => {
+          progress = Math.min(progress + Math.floor(Math.random() * 12) + 5, 96);
+          setUploadProgress(progress);
+        }, 250);
+        try {
+          payload.imageUrl = await uploadEventImageToCloudinary(imageFile);
+          setUploadProgress(100);
+        } finally {
+          clearInterval(interval);
+          setUploadProgress(0);
+        }
+      }
+
       if (mode === 'create') {
         await createEvent(payload);
       } else {
@@ -140,7 +215,7 @@ export default function Admin() {
       setFormOpen(false);
       await load();
     } catch (err) {
-      setModalError(err.response?.data?.error || 'Operation failed');
+      setModalError(err.response?.data?.error || err.message || 'Operation failed');
     } finally {
       setSubmitting(false);
     }
@@ -431,6 +506,52 @@ export default function Admin() {
                     onChange={(e) => setForm({ ...form, seatsAvailable: e.target.value })}
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Event Image</label>
+                <div>
+                  <input
+                    type="file"
+                    accept=".jpeg,.jpg,.png,.webp"
+                    disabled={submitting}
+                    className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                    onChange={handleImageChange}
+                  />
+                </div>
+                {uploadError && (
+                  <p className="mt-1.5 text-xs text-red-600">{uploadError}</p>
+                )}
+                {imagePreview && (
+                  <div className="mt-3 flex items-center gap-3">
+                    <img
+                      src={imagePreview}
+                      alt={form.name || 'Event preview'}
+                      className="w-32 h-32 rounded-xl border border-slate-200 object-cover bg-slate-50"
+                    />
+                    <div className="flex-1">
+                      <p className="text-xs text-slate-500">
+                        {imageFile ? 'Selected image will be uploaded on save.' : 'Current event image.'}
+                      </p>
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        onClick={handleImageRemove}
+                        className="text-xs text-red-600 hover:underline font-medium"
+                      >
+                        {imageFile ? 'Remove selection' : 'Remove image'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {uploadProgress > 0 && (
+                  <div className="mt-3 w-full bg-slate-200 rounded-full h-2">
+                    <div
+                      className="h-2 rounded-full bg-brand-600"
+                      style={{ width: `${uploadProgress}%` }}
+                    />
+                  </div>
+                )}
               </div>
               <div className="flex gap-3 pt-3">
                 <button

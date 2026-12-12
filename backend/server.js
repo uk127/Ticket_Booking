@@ -7,6 +7,7 @@ const { seedAdminIfMissing } = require('./src/services/authService');
 
 const authRoutes = require('./src/routes/auth');
 const eventRoutes = require('./src/routes/events');
+const uploadRoutes = require('./src/routes/upload');
 const bookingRoutes = require('./src/routes/bookings');
 
 const app = express();
@@ -19,6 +20,7 @@ app.use(express.json());
 
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
+app.use('/api/v2/event', uploadRoutes);
 app.use('/api/bookings', bookingRoutes);
 
 app.get('/api/health', (req, res) => {

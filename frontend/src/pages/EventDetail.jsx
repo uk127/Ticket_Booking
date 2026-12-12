@@ -132,24 +132,36 @@ export default function EventDetail() {
         )}
 
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className={`bg-gradient-to-br ${style.gradient} p-6 sm:p-8 text-white relative overflow-hidden`}>
+          <div className="relative h-64 sm:h-80 overflow-hidden">
+            {event.imageUrl ? (
+              <img
+                src={event.imageUrl}
+                alt={event.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className={`h-full bg-gradient-to-br ${style.gradient}`} />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
             <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-white/10 pointer-events-none" />
-            <div className="flex flex-wrap items-center gap-2 mb-4 relative z-10">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white/95 text-slate-800">
-                {style.label}
-              </span>
-              <span className="font-mono text-xs font-medium bg-black/25 px-2.5 py-1 rounded-full">
-                {event.eventCode}
-              </span>
-              {(past || soldOut) && (
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-500 text-white">
-                  {past ? 'Past event' : 'Sold out'}
+            <div className="absolute inset-0 p-6 sm:p-8 flex flex-col relative z-10">
+              <div className="flex flex-wrap items-center gap-2 mb-4 relative z-10">
+                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white/95 text-slate-800">
+                  {style.label}
                 </span>
-              )}
+                <span className="font-mono text-xs font-medium bg-black/25 px-2.5 py-1 rounded-full">
+                  {event.eventCode}
+                </span>
+                {(past || soldOut) && (
+                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-500 text-white">
+                    {past ? 'Past event' : 'Sold out'}
+                  </span>
+                )}
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                {event.name}
+              </h1>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight relative z-10">
-              {event.name}
-            </h1>
           </div>
 
           <div className="p-6 sm:p-8">

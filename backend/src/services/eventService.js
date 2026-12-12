@@ -13,13 +13,23 @@ const normalizeEvent = (doc) => ({
   dateTime: doc.dateTime,
   price: doc.price,
   seatsAvailable: doc.seatsAvailable,
+  imageUrl: doc.imageUrl || null,
   createdAt: doc.createdAt,
   updatedAt: doc.updatedAt,
 });
 
 const createEvent = async (input) => {
   const db = getDB();
-  const { eventCode, name, venue, category, dateTime, price, seatsAvailable } = input;
+  const {
+    eventCode,
+    name,
+    venue,
+    category,
+    dateTime,
+    price,
+    seatsAvailable,
+    imageUrl,
+  } = input;
 
   const existing = await db.collection(EVENTS_COLLECTION).findOne({ eventCode });
   if (existing) {
@@ -45,6 +55,12 @@ const createEvent = async (input) => {
     throw err;
   }
 
+  if (imageUrl !== undefined && imageUrl !== null && typeof imageUrl !== 'string') {
+    const err = new Error('Image URL must be a string');
+    err.statusCode = 400;
+    throw err;
+  }
+
   const dt = new Date(dateTime);
   if (isNaN(dt.getTime())) {
     const err = new Error('Invalid date/time');
@@ -61,6 +77,7 @@ const createEvent = async (input) => {
     dateTime: dt,
     price,
     seatsAvailable,
+    imageUrl: imageUrl || null,
     createdAt: now,
     updatedAt: now,
   };
@@ -200,6 +217,14 @@ const updateEvent = async (id, input) => {
       throw err;
     }
     update.$set.seatsAvailable = input.seatsAvailable;
+  }
+  if (input.imageUrl !== undefined) {
+    if (input.imageUrl !== null && typeof input.imageUrl !== 'string') {
+      const err = new Error('Image URL must be a string');
+      err.statusCode = 400;
+      throw err;
+    }
+    update.$set.imageUrl = input.imageUrl || null;
   }
 
   await db.collection(EVENTS_COLLECTION).updateOne({ _id }, update);
