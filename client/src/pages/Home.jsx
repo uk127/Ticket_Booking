@@ -125,7 +125,7 @@ export default function Home() {
 
             <div className="lg:col-span-3">
               <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
-                Min price ($)
+                Min price (₹)
               </label>
               <input
                 type="number"
@@ -140,7 +140,7 @@ export default function Home() {
 
             <div className="lg:col-span-3">
               <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
-                Max price ($)
+                Max price (₹)
               </label>
               <input
                 type="number"

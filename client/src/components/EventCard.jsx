@@ -62,7 +62,7 @@ export default function EventCard({ event }) {
         <div className="mt-auto pt-4 border-t border-slate-100">
           <div className="flex items-baseline justify-between mb-4">
             <div>
-              <span className="text-brand-700 font-bold text-xl">${event.price.toFixed(2)}</span>
+              <span className="text-brand-700 font-bold text-xl">₹{event.price.toFixed(2)}</span>
               <span className="ml-1 text-slate-400 text-xs">/ ticket</span>
             </div>
             <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${

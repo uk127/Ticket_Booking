@@ -267,7 +267,7 @@ export default function Admin() {
                         <div className="text-xs text-slate-400">{formatEventTime(e.dateTime)}</div>
                       </td>
                       <td className="px-6 py-4 text-slate-900 font-semibold text-sm">
-                        ${Number(e.price).toFixed(2)}
+                        ₹{Number(e.price).toFixed(2)}
                       </td>
                       <td className="px-6 py-4">
                         <span
@@ -408,7 +408,7 @@ export default function Admin() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Ticket Price ($)</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Ticket Price (₹)</label>
                   <input
                     type="number"
                     min="0"
