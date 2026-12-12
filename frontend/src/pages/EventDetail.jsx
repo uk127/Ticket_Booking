@@ -168,7 +168,7 @@ export default function EventDetail() {
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                 <div className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">Price &amp; Seats</div>
                 <div className="text-lg font-bold text-brand-700">
-                  ${event.price.toFixed(2)}{' '}
+                  ₹{event.price.toFixed(2)}{' '}
                   <span className="text-xs font-normal text-slate-500">/ ticket</span>
                 </div>
                 <div className={`text-xs font-semibold mt-0.5 ${soldOut ? 'text-red-600' : 'text-emerald-600'}`}>
@@ -215,9 +215,9 @@ export default function EventDetail() {
 
                 <div className="p-4 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-between">
                   <span className="text-sm text-slate-600">
-                    ${event.price.toFixed(2)} &times; {tickets} ticket{tickets !== 1 ? 's' : ''}
+                    ₹{event.price.toFixed(2)} &times; {tickets} ticket{tickets !== 1 ? 's' : ''}
                   </span>
-                  <span className="text-xl font-bold text-brand-900">${totalCost.toFixed(2)}</span>
+                  <span className="text-xl font-bold text-brand-900">₹{totalCost.toFixed(2)}</span>
                 </div>
 
                 <button
@@ -227,7 +227,7 @@ export default function EventDetail() {
                 >
                   {bookingLoading
                     ? 'Confirming booking...'
-                    : `Book ${tickets} Ticket${tickets !== 1 ? 's' : ''} — $${totalCost.toFixed(2)}`}
+                    : `Book ${tickets} Ticket${tickets !== 1 ? 's' : ''} — ₹${totalCost.toFixed(2)}`}
                 </button>
               </form>
             ) : (

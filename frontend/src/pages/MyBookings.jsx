@@ -169,7 +169,7 @@ export default function MyBookings() {
                         </td>
                         <td className="px-6 py-4 text-sm font-medium text-slate-700">{b.tickets}</td>
                         <td className="px-6 py-4 text-sm font-semibold text-slate-900">
-                          ${Number(b.totalPrice).toFixed(2)}
+                          ₹{Number(b.totalPrice).toFixed(2)}
                         </td>
                         <td className="px-6 py-4">
                           <span
