@@ -60,6 +60,13 @@ A full-stack Event Ticket Booking System built with **Node.js (Express) + JavaSc
 - Admin dashboard to create, update, and delete events and add seats
 - Responsive design with Tailwind CSS
 - Protected routes with redirect to login when unauthenticated
+## 📷 Screenshots
+<img width="1913" height="883" alt="Screenshot 2026-12-13 213436" src="https://github.com/user-attachments/assets/106b6e78-7b83-4e2c-8c88-068a094e733a" />
+<img width="1882" height="901" alt="Screenshot 2026-12-13 213421" src="https://github.com/user-attachments/assets/49688f8a-e401-4d3e-9076-b05bc7a326f5" />
+<img width="1891" height="902" alt="Screenshot 2026-12-13 213403" src="https://github.com/user-attachments/assets/a9d9f196-dbed-4a2a-a02b-27adf686efd3" />
+<img width="1900" height="907" alt="Screenshot 2026-12-13 213342" src="https://github.com/user-attachments/assets/2c5581e5-1882-4ebd-b92a-8652b648e9d0" />
+<img width="1898" height="911" alt="Screenshot 2026-12-13 213207" src="https://github.com/user-attachments/assets/fa39ebf4-0243-499e-a511-51c2506d5b8c" />
+<img width="1902" height="908" alt="Screenshot 2026-12-13 213156" src="https://github.com/user-attachments/assets/df1b2a26-acb5-4a6a-bdd2-da33856fa750" />
 
 ## 🛠 Tech Stack
 
