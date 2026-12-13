@@ -7,6 +7,7 @@ const {
   updateEventHandler,
   deleteEventHandler,
   addSeatsHandler,
+  getNextEventCode
 } = require('../controllers/eventController');
 const { bookTickets } = require('../controllers/bookingController');
 const { auth, admin } = require('../middleware/auth');
@@ -23,5 +24,6 @@ router.post('/', auth, admin, createEventHandler);
 router.put('/:id', auth, admin, updateEventHandler);
 router.delete('/:id', auth, admin, deleteEventHandler);
 router.post('/:id/add-seats', auth, admin, addSeatsHandler);
+router.get("/next-code", auth, admin, getNextEventCode);
 
 module.exports = router;

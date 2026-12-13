@@ -5,6 +5,7 @@ const {
   updateEvent,
   deleteEvent,
   addSeats,
+  generateNextEventCode
 } = require('../services/eventService');
 
 const createEventHandler = async (req, res) => {
@@ -97,6 +98,16 @@ const addSeatsHandler = async (req, res) => {
   }
 };
 
+const getNextEventCode = async (req, res) => {
+    try {
+        const eventCode = await generateNextEventCode();
+
+        res.status(200).json({ eventCode });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 module.exports = {
   createEventHandler,
   listEvents,
@@ -104,4 +115,5 @@ module.exports = {
   updateEventHandler,
   deleteEventHandler,
   addSeatsHandler,
+  getNextEventCode
 };
