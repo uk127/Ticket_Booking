@@ -442,21 +442,29 @@ export default function Admin() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Event Code</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. ROCK-2026"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"
-                  value={form.eventCode}
-                  onChange={(e) => setForm({ ...form, eventCode: e.target.value })}
-                />
-                <button
-                  type="button"
-                  onClick={fetchNextEventCode}
-                  className="px-4 py-2 rounded-xl bg-brand-500 text-white text-sm font-medium hover:bg-brand-600 transition-colors"
-                >
-                  Generate
-                </button>
+                <div className="relative">
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. ROCK-2026"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"
+                    value={form.eventCode}
+                    onChange={(e) => setForm({ ...form, eventCode: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    onClick={fetchNextEventCode}
+                    disabled={!!form.eventCode}
+                    title={form.eventCode ? "Event code generated" : "Generate event code"}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center border rounded-xl p-2.5 hover:bg-gray-100 disabled:opacity-50"
+                  >
+                    {form.eventCode ? (
+                      <span className="text-green-800 text-xl">✓</span>
+                    ) : (
+                      <span className="text-xl">↻</span>
+                    )}
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Name</label>
