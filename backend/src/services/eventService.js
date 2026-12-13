@@ -300,6 +300,28 @@ const increaseSeats = async (id, tickets) => {
   );
 };
 
+const generateNextEventCode = async () => {
+    const db = getDB();
+
+    // Fetch existing event codes
+    const events = await db.collection("events")
+        .find({}, { projection: { eventCode: 1, _id: 0 } })
+        .toArray();
+
+    // Extract numbers from valid EVT codes
+    const numbers = events.map(event => {
+        const match = event.eventCode?.match(/^EVT(\d+)[A-Z]?$/);
+        return match ? Number(match[1]) : 0;
+    });
+
+    // Find the highest number and increment
+    const nextNumber = Math.max(0, ...numbers) + 1;
+
+    // Generate the next event code
+    return `EVT${String(nextNumber).padStart(3, "0")}`;
+};
+
+
 module.exports = {
   createEvent,
   getEvents,
@@ -309,5 +331,6 @@ module.exports = {
   addSeats,
   decreaseSeats,
   increaseSeats,
+  generateNextEventCode
 };
 
