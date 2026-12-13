@@ -31,7 +31,7 @@ export const getCategoryStyle = (category) =>
   };
 
 export const formatEventDate = (iso) =>
-  new Date(iso).toLocaleDateString('en-US', {
+  new Date(iso).toLocaleDateString('en-IN', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -39,7 +39,7 @@ export const formatEventDate = (iso) =>
   });
 
 export const formatEventTime = (iso) =>
-  new Date(iso).toLocaleTimeString('en-US', {
+  new Date(iso).toLocaleTimeString('en-IN', {
     hour: 'numeric',
     minute: '2-digit',
   });
