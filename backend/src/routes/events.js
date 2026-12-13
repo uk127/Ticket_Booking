@@ -14,6 +14,7 @@ const { auth, admin } = require('../middleware/auth');
 
 // Public
 router.get('/', listEvents);
+router.get("/next-code", auth, admin, getNextEventCode);
 router.get('/:id', getEvent);
 
 // Booking (protected, any authenticated user)
@@ -24,6 +25,5 @@ router.post('/', auth, admin, createEventHandler);
 router.put('/:id', auth, admin, updateEventHandler);
 router.delete('/:id', auth, admin, deleteEventHandler);
 router.post('/:id/add-seats', auth, admin, addSeatsHandler);
-router.get("/next-code", auth, admin, getNextEventCode);
 
 module.exports = router;

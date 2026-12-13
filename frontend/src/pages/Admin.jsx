@@ -7,6 +7,7 @@ import {
   deleteEvent,
   addSeats,
   uploadEventImageToCloudinary,
+  getEventCode
 } from '../api/events';
 import { CATEGORIES, getCategoryStyle, formatEventDate, formatEventTime } from '../utils/eventTheme';
 
@@ -84,6 +85,22 @@ export default function Admin() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const fetchNextEventCode = async () => {
+    try {
+      const response = await getEventCode();
+
+      setForm(prev => ({
+        ...prev,
+        eventCode: response.data.eventCode
+      }));
+
+    } catch (error) {
+      console.error("Error generating event code:", error);
+    }
+  };
+
+
 
   if (!isAdmin) {
     return (
@@ -346,13 +363,12 @@ export default function Admin() {
                       </td>
                       <td className="px-6 py-4">
                         <span
-                          className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            e.seatsAvailable <= 0
-                              ? 'bg-red-100 text-red-700'
-                              : e.seatsAvailable <= 5
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-emerald-100 text-emerald-700'
-                          }`}
+                          className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${e.seatsAvailable <= 0
+                            ? 'bg-red-100 text-red-700'
+                            : e.seatsAvailable <= 5
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-emerald-100 text-emerald-700'
+                            }`}
                         >
                           {e.seatsAvailable}
                         </span>
@@ -434,6 +450,13 @@ export default function Admin() {
                   value={form.eventCode}
                   onChange={(e) => setForm({ ...form, eventCode: e.target.value })}
                 />
+                <button
+                  type="button"
+                  onClick={fetchNextEventCode}
+                  className="px-4 py-2 rounded-xl bg-brand-500 text-white text-sm font-medium hover:bg-brand-600 transition-colors"
+                >
+                  Generate
+                </button>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Name</label>

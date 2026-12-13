@@ -9,6 +9,8 @@ export const updateEvent = (id, data) => api.put(`/events/${id}`, data);
 export const deleteEvent = (id) => api.delete(`/events/${id}`);
 export const addSeats = (id, seats) => api.post(`/events/${id}/add-seats`, { seats });
 export const bookTickets = (id, tickets) => api.post(`/events/${id}/book`, { tickets });
+//generate event code
+export const getEventCode = ()=> api.get(`/events/next-code`);
 
 export const uploadEventImageToCloudinary = async (imageFile) => {
   const formData = new FormData();
