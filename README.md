@@ -67,6 +67,7 @@ A full-stack Event Ticket Booking System built with **Node.js (Express) + JavaSc
 <img width="1891" height="902" alt="Screenshot 2026-12-13 213403" src="https://github.com/user-attachments/assets/7520b89f-12d4-4f7e-aeb6-a10ed214ef3c" />
 <img width="1882" height="901" alt="Screenshot 2026-12-13 213421" src="https://github.com/user-attachments/assets/06c6827b-9b46-4e87-bb15-32613363b950" />
 <img width="1913" height="883" alt="Screenshot 2026-12-13 213436" src="https://github.com/user-attachments/assets/33e1b37b-b053-4b32-965c-f3eee0e5d6f2" />
+
 ## 🛠 Tech Stack
 
 **Backend**
