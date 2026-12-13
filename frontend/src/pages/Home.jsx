@@ -12,7 +12,7 @@ const INITIAL_FILTERS = {
   maxDate: '',
 };
 
-const PAGE_LIMIT = 9;
+const PAGE_LIMIT = 21;
 
 export default function Home() {
   const [events, setEvents] = useState([]);
